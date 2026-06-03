@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="IronLog"/>
+<title>IRONLOG</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0d0d0f;--bg2:#141416;--bg3:#0a0a0c;
+  --border:#1e1e22;--border2:#2a2a2e;
+  --text:#e8e4dc;--muted:#666;--dim:#444;--dimmer:#333;
+  --accent:#c8f135;--danger:#f87171;--danger-bg:#3a1f1f;
+  --mono:'DM Mono','Courier New',monospace;
+  --display:'Bebas Neue','Impact',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--mono);}
+body{overflow-x:hidden;}
+#header{
+  position:sticky;top:0;z-index:50;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  padding:16px 20px 12px;
+  display:flex;align-items:flex-end;justify-content:space-between;
+}
+#logo{font-family:var(--display);font-size:26px;letter-spacing:3px;line-height:1;}
+#logo span{color:var(--accent);}
+#back-btn{
+  display:none;background:none;border:none;color:var(--muted);
+  font-family:var(--mono);font-size:12px;letter-spacing:1px;cursor:pointer;
+  padding:4px 0;margin-bottom:2px;
+}
+#log-count{font-size:10px;color:var(--dimmer);letter-spacing:2px;}
+#notif{
+  display:none;position:fixed;top:70px;left:50%;transform:translateX(-50%);
+  background:var(--bg2);border:1px solid var(--border2);
+  color:var(--text);padding:10px 20px;border-radius:6px;
+  font-size:12px;letter-spacing:1px;z-index:200;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);white-space:nowrap;
+}
+.container{max-width:680px;margin:0 auto;padding:20px 16px 80px;}
+.section-title{
+  font-size:10px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;
+  margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;
+}
+.card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:border-color 0.15s;
+}
+.card:hover,.card:active{border-color:var(--accent);}
+.card-title{font-size:15px;font-weight:700;margin-bottom:3px;letter-spacing:1px;}
+.card-meta{font-size:11px;color:var(--muted);letter-spacing:1px;}
+.card-notes{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.5;}
+.empty{color:var(--dim);font-size:12px;text-align:center;padding:48px 0;letter-spacing:1px;line-height:2;}
+.empty span{color:var(--accent);}
+.btn{
+  background:var(--accent);color:var(--bg);border:none;border-radius:4px;
+  padding:10px 18px;font-family:var(--mono);font-size:12px;font-weight:700;
+  letter-spacing:1px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-ghost{
+  background:none;color:var(--muted);border:1px solid var(--border2);border-radius:4px;
+  padding:8px 14px;font-family:var(--mono);font-size:11px;cursor:pointer;letter-spacing:1px;
+}
+.btn-danger{
+  background:none;color:var(--danger);border:1px solid var(--danger-bg);border-radius:4px;
+  padding:7px 12px;font-family:var(--mono);font-size:11px;cursor:pointer;letter-spacing:1px;
+}
+.btn-wide{width:100%;justify-content:center;text-align:center;padding:12px;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;}
+#fab{
+  position:fixed;bottom:24px;right:20px;
+  background:var(--accent);color:var(--bg);border:none;border-radius:40px;
+  padding:13px 22px;font-family:var(--mono);font-size:13px;font-weight:700;
+  letter-spacing:1px;cursor:pointer;box-shadow:0 4px 24px rgba(200,241,53,0.25);z-index:40;
+}
+.form-box{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:18px;margin-bottom:14px;
+}
+label.lbl{font-size:10px;letter-spacing:2px;color:var(--dim);display:block;margin-bottom:5px;text-transform:uppercase;}
+input,select,textarea{
+  background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  border-radius:4px;padding:9px 12px;font-family:var(--mono);font-size:13px;
+  width:100%;outline:none;-webkit-appearance:none;
+}
+textarea{resize:vertical;height:68px;}
+.form-row{display:flex;gap:8px;margin-bottom:12px;}
+.form-row > div{flex:1;}
+.form-row > div.narrow{flex:0 0 64px;}
+.form-row > div.xnarrow{flex:0 0 52px;}
+.mb{margin-bottom:12px;}
+.rpe-bar{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.rpe-btn{
+  padding:6px 9px;border-radius:3px;border:1px solid;font-size:11px;
+  cursor:pointer;font-family:var(--mono);background:transparent;transition:all 0.1s;
+}
+.rpe-label{font-size:10px;color:var(--dim);margin-left:4px;}
+.ex-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:14px 16px;margin-bottom:12px;
+}
+.ex-top{display:flex;justify-content:space-between;align-items:center;}
+.ex-clickable{flex:1;cursor:pointer;}
+.ex-name{font-size:15px;font-weight:700;letter-spacing:1px;margin-bottom:3px;}
+.ex-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.ex-desc{font-size:11px;color:var(--dim);margin:8px 0 12px;line-height:1.5;}
+.ex-actions{display:flex;gap:6px;flex-shrink:0;margin-left:10px;}
+.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;letter-spacing:1px;background:var(--border);color:var(--muted);}
+.tag-accent{background:rgba(200,241,53,0.08);color:var(--accent);}
+.sets-table{margin-bottom:12px;}
+.set-header,.set-row{
+  display:grid;grid-template-columns:30px 1fr 65px 1fr 64px 48px;
+  gap:6px;align-items:center;padding:6px 0;font-size:11px;
+}
+.set-header{font-size:9px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;border-bottom:1px solid var(--border);}
+.set-row{border-bottom:1px solid #1a1a1c;}
+.add-set-form{
+  background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;
+}
+.add-set-title{font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:10px;text-transform:uppercase;}
+.log-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:12px;}
+.log-hdr-left{flex:1;}
+.log-hdr-title{font-size:20px;font-weight:700;letter-spacing:2px;margin-bottom:3px;}
+.log-hdr-date{font-size:11px;color:var(--dim);letter-spacing:1px;}
+.log-hdr-notes{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6;}
+.log-hdr-actions{display:flex;gap:8px;flex-shrink:0;}
+.edit-set-box{
+  background:var(--bg);border:1px solid var(--border2);border-radius:6px;
+  padding:10px;margin:6px 0;
+}
+.view{display:none;}
+.view.active{display:block;}
+@media(max-width:420px){
+  .set-header,.set-row{grid-template-columns:26px 1fr 56px 1fr 56px 42px;font-size:10px;}
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <button id="back-btn" onclick="goBack()">&#8592; BACK</button>
+    <div id="logo">IRON<span>LOG</span></div>
+  </div>
+  <div id="log-count">0 LOGS</div>
+</div>
+
+<div id="notif"></div>
+
+<div id="view-list" class="view active">
+  <div class="container">
+    <div class="section-title">All Logs</div>
+    <div id="log-list"></div>
+  </div>
+  <button id="fab" onclick="openNewLog()">+ NEW LOG</button>
+</div>
+
+<div id="view-new-log" class="view">
+  <div class="container">
+    <div class="section-title" id="log-form-title">NEW WORKOUT LOG</div>
+    <div class="form-box">
+      <div class="mb">
+        <label class="lbl">Workout Title *</label>
+        <input id="f-log-title" placeholder="e.g. Push Day A"/>
+      </div>
+      <div class="mb">
+        <label class="lbl">Date</label>
+        <input id="f-log-date" type="date"/>
+      </div>
+      <div>
+        <label class="lbl">Notes / Description</label>
+        <textarea id="f-log-notes" placeholder="Goals, conditions, how you felt..."></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="saveLog()">SAVE LOG</button>
+      <button class="btn-ghost" onclick="cancelLogForm()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<div id="view-detail" class="view">
+  <div class="container">
+    <div class="log-hdr">
+      <div class="log-hdr-left">
+        <div class="log-hdr-title" id="d-title"></div>
+        <div class="log-hdr-date" id="d-date"></div>
+        <div class="log-hdr-notes" id="d-notes"></div>
+      </div>
+      <div class="log-hdr-actions">
+        <button class="btn-ghost" onclick="editActiveLog()">EDIT</button>
+        <button class="btn-danger" onclick="deleteActiveLog()">DEL</button>
+      </div>
+    </div>
+    <div class="section-title" id="d-ex-count">Exercises &middot; 0</div>
+    <div id="exercise-list"></div>
+    <button class="btn-ghost btn-wide" onclick="openNewExercise()">+ ADD EXERCISE</button>
+  </div>
+</div>
+
+<div id="view-new-exercise" class="view">
+  <div class="container">
+    <div class="section-title" id="ex-form-title">ADD EXERCISE</div>
+    <div class="form-box">
+      <div class="mb">
+        <label class="lbl">Exercise Name *</label>
+        <input id="f-ex-name" placeholder="e.g. Barbell Bench Press"/>
+      </div>
+      <div class="mb">
+        <label class="lbl">Muscle Group</label>
+        <select id="f-ex-muscle">
+          <option value="">Select...</option>
+          <option>Chest</option><option>Back</option><option>Shoulders</option>
+          <option>Biceps</option><option>Triceps</option><option>Legs</option>
+          <option>Glutes</option><option>Core</option><option>Full Body</option>
+          <option>Cardio</option><option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Notes / Description</label>
+        <textarea id="f-ex-desc" placeholder="Form cues, tempo, rest times..."></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="saveExercise()">SAVE EXERCISE</button>
+      <button class="btn-ghost" onclick="cancelExForm()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var STORAGE_KEY = 'ironlog-v1';
+var logs = [];
+var activeLogId = null;
+var editingLogId = null;
+var editingExId = null;
+var expandedEx = {};
+var editingSetInfo = null;
+
+function loadData() {
+  try {
+    var s = localStorage.getItem(STORAGE_KEY);
+    if (s) logs = JSON.parse(s);
+  } catch(e) {}
+}
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(logs)); } catch(e) {}
+}
+function uid() { return Math.random().toString(36).slice(2,10); }
+function fmtDate(iso) {
+  var d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+}
+function today() { return new Date().toISOString().slice(0,10); }
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function getLog() { return logs.find(function(l){return l.id===activeLogId;}); }
+
+function notify(msg, type) {
+  var el = document.getElementById('notif');
+  var color = (type === 'err') ? '#f87171' : '#c8f135';
+  var icon = (type === 'err') ? '&#10005;' : '&#10003;';
+  var bcolor = (type === 'err') ? '#3a1f1f' : '#2a2a2e';
+  el.innerHTML = '<span style="color:' + color + ';margin-right:8px">' + icon + '</span>' + esc(msg);
+  el.style.display = 'block';
+  el.style.borderColor = bcolor;
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.style.display='none'; }, 2200);
+}
+
+var VIEWS = ['list','new-log','detail','new-exercise'];
+function showView(v) {
+  VIEWS.forEach(function(id) {
+    document.getElementById('view-'+id).classList.toggle('active', id===v);
+  });
+  document.getElementById('back-btn').style.display = (v==='list') ? 'none' : 'block';
+  window.scrollTo(0,0);
+}
+
+function goBack() {
+  var active = VIEWS.find(function(v){ return document.getElementById('view-'+v).classList.contains('active'); });
+  if (active==='new-log') {
+    editingLogId = null;
+    if (activeLogId) { renderDetail(); showView('detail'); } else { renderList(); showView('list'); }
+  } else if (active==='detail') {
+    renderList(); showView('list');
+  } else if (active==='new-exercise') {
+    editingExId = null;
+    renderDetail(); showView('detail');
+  }
+}
+
+function renderList() {
+  var el = document.getElementById('log-list');
+  document.getElementById('log-count').textContent = logs.length + ' LOG' + (logs.length!==1?'S':'');
+  if (!logs.length) {
+    el.innerHTML = '<div class="empty">No workouts yet.<br><span>Press + to start logging.</span></div>';
+    return;
+  }
+  el.innerHTML = logs.map(function(log) {
+    return '<div class="card" onclick="openLog(\'' + log.id + '\')">' +
+      '<div style="display:flex;justify-content:space-between">' +
+        '<div style="flex:1">' +
+          '<div class="card-title">' + esc(log.title) + '</div>' +
+          '<div class="card-meta">' + fmtDate(log.date) + ' &middot; ' + log.exercises.length + ' exercise' + (log.exercises.length!==1?'s':'') + '</div>' +
+          (log.notes ? '<div class="card-notes">' + esc(log.notes) + '</div>' : '') +
+        '</div>' +
+        '<div style="font-size:18px;color:#2a2a2e;align-self:center;padding-left:8px">&#8250;</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function openNewLog() {
+  editingLogId = null;
+  document.getElementById('log-form-title').textContent = 'NEW WORKOUT LOG';
+  document.getElementById('f-log-title').value = '';
+  document.getElementById('f-log-date').value = today();
+  document.getElementById('f-log-notes').value = '';
+  showView('new-log');
+}
+function editActiveLog() {
+  var log = getLog();
+  if (!log) return;
+  editingLogId = log.id;
+  document.getElementById('log-form-title').textContent = 'EDIT LOG';
+  document.getElementById('f-log-title').value = log.title;
+  document.getElementById('f-log-date').value = log.date;
+  document.getElementById('f-log-notes').value = log.notes||'';
+  showView('new-log');
+}
+function saveLog() {
+  var title = document.getElementById('f-log-title').value.trim();
+  if (!title) { document.getElementById('f-log-title').focus(); return; }
+  var date = document.getElementById('f-log-date').value || today();
+  var notes = document.getElementById('f-log-notes').value.trim();
+  if (editingLogId) {
+    logs = logs.map(function(l){ return l.id===editingLogId ? Object.assign({},l,{title:title,date:date,notes:notes}) : l; });
+    notify('Log updated!'); editingLogId = null;
+    saveData(); renderDetail(); showView('detail');
+  } else {
+    var newLog = {id:uid(),title:title,date:date,notes:notes,exercises:[]};
+    logs.unshift(newLog); activeLogId = newLog.id;
+    notify('Workout log created!');
+    saveData(); renderDetail(); showView('detail');
+  }
+}
+function cancelLogForm() {
+  editingLogId = null;
+  if (activeLogId) { renderDetail(); showView('detail'); } else { renderList(); showView('list'); }
+}
+function deleteActiveLog() {
+  if (!confirm('Delete this entire log?')) return;
+  logs = logs.filter(function(l){ return l.id!==activeLogId; });
+  activeLogId = null; saveData(); notify('Log deleted.','err'); renderList(); showView('list');
+}
+
+function openLog(id) {
+  activeLogId = id; expandedEx = {}; editingSetInfo = null;
+  renderDetail(); showView('detail');
+}
+function renderDetail() {
+  var log = getLog();
+  if (!log) return;
+  document.getElementById('d-title').textContent = log.title;
+  document.getElementById('d-date').textContent = fmtDate(log.date);
+  document.getElementById('d-notes').textContent = log.notes||'';
+  document.getElementById('d-ex-count').innerHTML = 'Exercises &middot; ' + log.exercises.length;
+  renderExercises(log);
+}
+function renderExercises(log) {
+  var el = document.getElementById('exercise-list');
+  if (!log.exercises.length) {
+    el.innerHTML = '<div class="empty" style="padding:28px 0">No exercises yet.</div>';
+    return;
+  }
+  el.innerHTML = log.exercises.map(function(ex){ return buildExCard(ex); }).join('');
+}
+
+function rpeColor(r) {
+  if (!r) return '#444';
+  if (r<=6) return '#4ade80';
+  if (r<=7) return '#facc15';
+  if (r<=8) return '#fb923c';
+  if (r<=9) return '#f87171';
+  return '#ef4444';
+}
+function rpeLabel(r) {
+  if (!r) return '&mdash;';
+  if (r<=5) return 'Easy';
+  if (r===6) return 'Moderate';
+  if (r===7) return 'Hard';
+  if (r===8) return 'Very Hard';
+  if (r===9) return 'Near Max';
+  return 'Max';
+}
+
+function buildRpeBar(barId, inputId, selected) {
+  var html = '';
+  var vals = [5,6,7,8,9,10];
+  vals.forEach(function(v) {
+    var c = rpeColor(v);
+    var isSel = (selected == v);
+    html += '<button class="rpe-btn" style="color:' + (isSel?'#0d0d0f':c) + ';background:' + (isSel?c:'transparent') + ';border-color:' + c + ';font-weight:' + (isSel?'700':'400') + '" onclick="selectRPE(\'' + barId + '\',\'' + inputId + '\',' + v + ',this)">' + v + '</button>';
+  });
+  var lbl = selected ? rpeLabel(selected) : 'optional';
+  html += '<span class="rpe-label" id="' + barId + '-lbl">' + lbl + '</span>';
+  html += '<input type="hidden" id="' + inputId + '" value="' + (selected||'') + '"/>';
+  return html;
+}
+
+function selectRPE(barId, inputId, val, btn) {
+  var inp = document.getElementById(inputId);
+  var cur = inp ? inp.value : '';
+  var newVal = (cur == val) ? '' : String(val);
+  var bar = btn.closest('.rpe-bar');
+  if (bar) bar.innerHTML = buildRpeBar(barId, inputId, newVal ? Number(newVal) : null);
+}
+
+function buildExCard(ex) {
+  var isOpen = !!expandedEx[ex.id];
+  var inner = '';
+  if (isOpen) {
+    var desc = ex.description ? '<div class="ex-desc">' + esc(ex.description) + '</div>' : '';
+    var table = '';
+    if (ex.sets.length) {
+      var rows = ex.sets.map(function(s, i) {
+        if (editingSetInfo && editingSetInfo.exId===ex.id && editingSetInfo.setId===s.id) {
+          var barId = 'esbar-' + s.id;
+          var inputId = 'es-rpe-' + s.id;
+          return '<div class="edit-set-box">' +
+            '<div class="form-row">' +
+              '<div class="xnarrow"><label class="lbl">Set #</label><input id="es-num-' + s.id + '" value="' + esc(s.setNumber||String(i+1)) + '" style="padding:7px 6px"/></div>' +
+              '<div><label class="lbl">Weight</label><input id="es-wt-' + s.id + '" value="' + esc(s.weight||'') + '" placeholder="135" style="padding:7px 8px"/></div>' +
+              '<div class="narrow"><label class="lbl">Unit</label><select id="es-unit-' + s.id + '" style="padding:7px 4px"><option' + (s.unit==='lbs'?' selected':'') + '>lbs</option><option' + (s.unit==='kg'?' selected':'') + '>kg</option><option' + (s.unit==='bw'?' selected':'') + '>bw</option></select></div>' +
+              '<div><label class="lbl">Reps</label><input id="es-reps-' + s.id + '" value="' + esc(s.reps||'') + '" placeholder="8" style="padding:7px 8px"/></div>' +
+            '</div>' +
+            '<div class="mb"><label class="lbl">RPE</label><div class="rpe-bar" id="' + barId + '">' + buildRpeBar(barId, inputId, s.rpe||null) + '</div></div>' +
+            '<div class="btn-row">' +
+              '<button class="btn" style="padding:8px 14px;font-size:11px" onclick="saveEditSet(\'' + ex.id + '\',\'' + s.id + '\')">SAVE</button>' +
+              '<button class="btn-ghost" onclick="cancelEditSet()">CANCEL</button>' +
+            '</div>' +
+          '</div>';
+        }
+        var rpe = s.rpe;
+        return '<div class="set-row">' +
+          '<span style="color:#444;font-weight:700">' + esc(s.setNumber||String(i+1)) + '</span>' +
+          '<span>' + (s.weight ? esc(s.weight)+' '+esc(s.unit) : '&mdash;') + '</span>' +
+          '<span>' + (s.reps ? esc(s.reps)+' reps' : '&mdash;') + '</span>' +
+          '<span style="color:' + rpeColor(rpe) + ';font-weight:700">' + (rpe ? rpe+' &middot; '+rpeLabel(rpe) : '&mdash;') + '</span>' +
+          '<button class="btn-ghost" style="padding:4px 7px;font-size:10px" onclick="startEditSet(\'' + ex.id + '\',\'' + s.id + '\')">EDIT</button>' +
+          '<button class="btn-danger" style="padding:4px 7px;font-size:10px" onclick="deleteSet(\'' + ex.id + '\',\'' + s.id + '\')">&#10005;</button>' +
+        '</div>';
+      }).join('');
+      table = '<div class="sets-table">' +
+        '<div class="set-header"><span>SET</span><span>WEIGHT</span><span>REPS</span><span>RPE</span><span></span><span></span></div>' +
+        rows + '</div>';
+    }
+    var nextNum = ex.sets.length + 1;
+    var addBarId = 'sbar-' + ex.id;
+    var addInputId = 'srpe-' + ex.id;
+    var addForm = '<div class="add-set-form">' +
+      '<div class="add-set-title">Log a Set</div>' +
+      '<div class="form-row">' +
+        '<div class="xnarrow"><label class="lbl">Set #</label><input id="snum-' + ex.id + '" placeholder="' + nextNum + '" style="padding:7px 6px"/></div>' +
+        '<div><label class="lbl">Weight</label><input id="swt-' + ex.id + '" placeholder="135" style="padding:7px 8px"/></div>' +
+        '<div class="narrow"><label class="lbl">Unit</label><select id="sunit-' + ex.id + '" style="padding:7px 4px"><option>lbs</option><option>kg</option><option>bw</option></select></div>' +
+        '<div><label class="lbl">Reps *</label><input id="sreps-' + ex.id + '" placeholder="8" style="padding:7px 8px"/></div>' +
+      '</div>' +
+      '<div class="mb"><label class="lbl">RPE</label><div class="rpe-bar" id="' + addBarId + '">' + buildRpeBar(addBarId, addInputId, null) + '</div></div>' +
+      '<button class="btn" style="font-size:11px;padding:8px 14px" onclick="addSet(\'' + ex.id + '\')">+ LOG SET</button>' +
+    '</div>';
+    inner = '<div style="margin-top:12px">' + desc + table + addForm + '</div>';
+  }
+  return '<div class="ex-card" id="exc-' + ex.id + '">' +
+    '<div class="ex-top">' +
+      '<div class="ex-clickable" onclick="toggleEx(\'' + ex.id + '\')">' +
+        '<div class="ex-name">' + esc(ex.name) + '</div>' +
+        '<div class="ex-meta">' +
+          (ex.muscleGroup ? '<span class="tag">' + esc(ex.muscleGroup) + '</span>' : '') +
+          '<span class="tag tag-accent">' + ex.sets.length + ' set' + (ex.sets.length!==1?'s':'') + '</span>' +
+          '<span style="font-size:11px;color:#333">' + (isOpen?'&#9650;':'&#9660;') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ex-actions">' +
+        '<button class="btn-ghost" onclick="openEditExercise(\'' + ex.id + '\')">EDIT</button>' +
+        '<button class="btn-danger" onclick="deleteExercise(\'' + ex.id + '\')">&#10005;</button>' +
+      '</div>' +
+    '</div>' +
+    inner +
+  '</div>';
+}
+
+function toggleEx(exId) {
+  expandedEx[exId] = !expandedEx[exId];
+  editingSetInfo = null;
+  renderExercises(getLog());
+}
+
+function openNewExercise() {
+  editingExId = null;
+  document.getElementById('ex-form-title').textContent = 'ADD EXERCISE';
+  document.getElementById('f-ex-name').value = '';
+  document.getElementById('f-ex-muscle').value = '';
+  document.getElementById('f-ex-desc').value = '';
+  showView('new-exercise');
+}
+function openEditExercise(exId) {
+  var log = getLog();
+  var ex = log.exercises.find(function(e){ return e.id===exId; });
+  if (!ex) return;
+  editingExId = exId;
+  document.getElementById('ex-form-title').textContent = 'EDIT EXERCISE';
+  document.getElementById('f-ex-name').value = ex.name;
+  document.getElementById('f-ex-muscle').value = ex.muscleGroup||'';
+  document.getElementById('f-ex-desc').value = ex.description||'';
+  showView('new-exercise');
+}
+function saveExercise() {
+  var name = document.getElementById('f-ex-name').value.trim();
+  if (!name) { document.getElementById('f-ex-name').focus(); return; }
+  var muscleGroup = document.getElementById('f-ex-muscle').value;
+  var description = document.getElementById('f-ex-desc').value.trim();
+  if (editingExId) {
+    logs = logs.map(function(l) {
+      if (l.id!==activeLogId) return l;
+      return Object.assign({},l,{exercises:l.exercises.map(function(e){
+        return e.id===editingExId ? Object.assign({},e,{name:name,muscleGroup:muscleGroup,description:description}) : e;
+      })});
+    });
+    notify('Exercise updated!'); editingExId = null;
+  } else {
+    var newEx = {id:uid(),name:name,muscleGroup:muscleGroup,description:description,sets:[]};
+    logs = logs.map(function(l){
+      return l.id!==activeLogId ? l : Object.assign({},l,{exercises:l.exercises.concat([newEx])});
+    });
+    expandedEx[newEx.id] = true;
+    notify('Exercise added!');
+  }
+  saveData(); renderDetail(); showView('detail');
+}
+function cancelExForm() {
+  editingExId = null; renderDetail(); showView('detail');
+}
+function deleteExercise(exId) {
+  var log = getLog();
+  var ex = log.exercises.find(function(e){ return e.id===exId; });
+  if (!confirm('Remove "' + (ex?ex.name:'') + '"?')) return;
+  logs = logs.map(function(l){
+    return l.id!==activeLogId ? l : Object.assign({},l,{exercises:l.exercises.filter(function(e){return e.id!==exId;})});
+  });
+  delete expandedEx[exId];
+  saveData(); notify('Exercise removed.','err'); renderDetail();
+}
+
+function addSet(exId) {
+  var wt = (document.getElementById('swt-'+exId)||{}).value || '';
+  var unit = (document.getElementById('sunit-'+exId)||{}).value || 'lbs';
+  var reps = (document.getElementById('sreps-'+exId)||{}).value || '';
+  var numEl = document.getElementById('snum-'+exId);
+  var rpeEl = document.getElementById('srpe-'+exId);
+  if (!reps.trim()) { var r = document.getElementById('sreps-'+exId); if(r) r.focus(); return; }
+  var log = getLog();
+  var ex = log.exercises.find(function(e){ return e.id===exId; });
+  var setNumber = (numEl&&numEl.value.trim()) ? numEl.value.trim() : String((ex.sets.length||0)+1);
+  var rpe = (rpeEl&&rpeEl.value) ? Number(rpeEl.value) : null;
+  var newSet = {id:uid(),setNumber:setNumber,weight:wt.trim(),unit:unit,reps:reps.trim(),rpe:rpe};
+  logs = logs.map(function(l){
+    return l.id!==activeLogId ? l : Object.assign({},l,{exercises:l.exercises.map(function(e){
+      return e.id!==exId ? e : Object.assign({},e,{sets:e.sets.concat([newSet])});
+    })});
+  });
+  var savedWt = wt.trim(); var savedUnit = unit;
+  saveData(); notify('Set logged!');
+  renderExercises(getLog());
+  var wtEl2 = document.getElementById('swt-'+exId);
+  var unitEl2 = document.getElementById('sunit-'+exId);
+  if (wtEl2) wtEl2.value = savedWt;
+  if (unitEl2) unitEl2.value = savedUnit;
+}
+
+function startEditSet(exId, setId) {
+  editingSetInfo = {exId:exId, setId:setId};
+  renderExercises(getLog());
+}
+function cancelEditSet() {
+  editingSetInfo = null;
+  renderExercises(getLog());
+}
+function saveEditSet(exId, setId) {
+  var numEl = document.getElementById('es-num-'+setId);
+  var wtEl = document.getElementById('es-wt-'+setId);
+  var unitEl = document.getElementById('es-unit-'+setId);
+  var repsEl = document.getElementById('es-reps-'+setId);
+  var rpeEl = document.getElementById('es-rpe-'+setId);
+  var updates = {
+    setNumber: numEl ? numEl.value : '',
+    weight: wtEl ? wtEl.value.trim() : '',
+    unit: unitEl ? unitEl.value : 'lbs',
+    reps: repsEl ? repsEl.value.trim() : '',
+    rpe: (rpeEl&&rpeEl.value) ? Number(rpeEl.value) : null
+  };
+  logs = logs.map(function(l){
+    return l.id!==activeLogId ? l : Object.assign({},l,{exercises:l.exercises.map(function(e){
+      return e.id!==exId ? e : Object.assign({},e,{sets:e.sets.map(function(s){
+        return s.id!==setId ? s : Object.assign({},s,updates);
+      })});
+    })});
+  });
+  editingSetInfo = null;
+  saveData(); notify('Set updated!');
+  renderExercises(getLog());
+}
+function deleteSet(exId, setId) {
+  logs = logs.map(function(l){
+    return l.id!==activeLogId ? l : Object.assign({},l,{exercises:l.exercises.map(function(e){
+      return e.id!==exId ? e : Object.assign({},e,{sets:e.sets.filter(function(s){return s.id!==setId;})});
+    })});
+  });
+  saveData(); notify('Set removed.','err');
+  renderExercises(getLog());
+}
+
+loadData();
+renderList();
+document.getElementById('f-log-date').value = today();
+</script>
+</body>
+</html>
